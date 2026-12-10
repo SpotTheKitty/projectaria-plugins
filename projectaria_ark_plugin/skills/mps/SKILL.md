@@ -1,6 +1,6 @@
 ---
 name: mps
-description: Use when working with Aria Machine Perception Services (MPS) — cloud-based processing of Aria VRS recordings for SLAM trajectories, hand tracking, semi-dense point clouds, and online calibration. Covers the aria_mps CLI, single and multi-sequence processing, output formats, data lifecycle, and loading MPS results with ProjectAriaTools. Use whenever the user mentions MPS, aria_mps, SLAM processing, cloud hand tracking, trajectory generation, or submitting VRS files for processing.
+description: Use when working with Aria Machine Perception Services (MPS) — cloud-based processing of Aria VRS recordings for SLAM trajectories, hand tracking, semi-dense point clouds, and online calibration. Covers the aria_mps CLI, single and multi-sequence processing, output formats, data lifecycle, loading MPS results with ProjectAriaTools, and reporting a failed run to Meta (debug sharing). Use whenever the user mentions MPS, aria_mps, SLAM processing, cloud hand tracking, trajectory generation, submitting VRS files for processing, or wants help from the Aria team with an MPS failure.
 ---
 
 # Machine Perception Services (MPS)
@@ -45,6 +45,7 @@ Check the versioning docs for current service versions and the benchmarks page f
 - **`--features`**: Select specific services (e.g. `SLAM`, `HAND_TRACKING`). Default: all applicable.
 - **`--force`**: Bypass deduplication cache and reprocess.
 - **`--no-ui`**: Headless mode for scripted/automated pipelines.
+- **`--report-on-failure`** (only with `--no-ui`): if the run fails or is interrupted after a successful login, send a debug report to Meta without asking. A failed login sends nothing. Use it only when the user asked for unattended reporting (see **Reporting a Problem to Meta** below).
 
 ### Processing Pipeline
 
@@ -94,3 +95,18 @@ Anti-patterns:
 - MPS requires a valid VRS health check — fix health check issues first
 - Short recordings (<30s) may lack enough data for SLAM loop closure
 - Featureless environments, pure rotation, or extreme motion blur degrade SLAM quality
+- A failure the user cannot fix, or one that persists after the fixes above: offer a debug report (see below)
+
+### Reporting a Problem to Meta (Debug Sharing)
+
+From MPS CLI 1.5.0, the CLI itself files a debug report with the Aria team, carrying what support needs. The UI shows a **Get help** banner when a recording fails for a reason the user cannot fix; offer a report then, or whenever the user wants help from the Aria team.
+
+- **Ask the user first.** A report sends their MPS CLI logs (including earlier runs; the logs hold recording file paths, so usually their username), their `mps.ini` and `projectaria.ini`, tool versions and machine details, each recording's request status and ids, and its VRS health check. Never send one, or pass `--report-on-failure`, without their explicit OK.
+- **In the UI** (the user's own terminal): press `r` (**Get help**), or select **Get help** on the banner. The user describes the problem, reviews what the report uploads, and selects **Send report**. They must be logged in.
+- **With `--no-ui`** (how an agent usually runs the CLI): after a successful login, when a recording fails for a reason the user cannot fix, the CLI crashes, or the run is stopped with Ctrl-C, the CLI collects a report and asks `Send it to Meta?` at a terminal. A failed login creates no report. With no terminal to ask on, it keeps the report unsent and prints where.
+- **`--report-on-failure`**: sends without asking, for unattended pipelines the user set up this way. Adding the flag is the user's consent, so never add it on your own.
+- **`aria-debug-report drain` sends every report kept on this computer**, from any Project Aria tool, including reports kept without asking. Agreement to send one report is not agreement to send the rest: tell the user it sends everything that is waiting, and run it only with their OK for all of it.
+- **Recordings are never part of a report.** When recordings failed after they were uploaded, the CLI also offers to share them as a separate choice: MPS processes them again and, if they fail again, Meta keeps a decrypted copy of each to investigate. In a Multi-SLAM run the whole group is shared, not just the recording that failed, so name every recording in the group when you ask. Share them only when the user explicitly agrees to that scope.
+- **After**: the CLI shows the report's bug id. The user quotes it when they email AriaOps@meta.com. A report the user asked to send that could not be sent is kept and goes out the next time the MPS CLI starts and logs in; that automatic retry never sends a report kept without asking.
+
+Reference: https://facebookresearch.github.io/projectaria_tools/gen2/ark/support/mps

@@ -1,6 +1,6 @@
 ---
 name: aria-knowledge
-description: Encoded knowledge for Project Aria Gen 2 and the Aria Research Kit (ARK) — hardware, profiles, calibration, coordinate systems, VRS format, time domains, on-device perception, MPS outputs (SLAM, point cloud, hand tracking), plus pointers to the source-of-truth docs for specifics. Use whenever the user asks ANY conceptual question about Aria Gen 2 / ARK and you need to either answer from encoded knowledge or know where to look next. This skill is the single index that tells an agent how to fetch official Aria knowledge — encoded stable concepts for what does not drift, explicit public-doc pointers for hardware specs / schemas / numerical values that do, and "go read the code" or "run --help" for things owned by source. Pair with the domain skills in this plugin (`projectaria-tools`, `client-sdk`, `mps`, `vrs-health-check`, `pilot-dataset`, `web-app-creator`, `custom-profile`, `vrs-cli`, `client-sdk-ros2-integration`, `cloud-streaming`, `webrtc-streaming`, `timecode-bridge`, `integrations`) for hands-on work.
+description: Encoded knowledge for Project Aria Gen 2 and the Aria Research Kit (ARK) — hardware, profiles, calibration, coordinate systems, VRS format, time domains, on-device perception, MPS outputs (SLAM, point cloud, hand tracking), how to report a problem to the Aria team (debug sharing), plus pointers to the source-of-truth docs for specifics. Use whenever the user asks ANY conceptual question about Aria Gen 2 / ARK and you need to either answer from encoded knowledge or know where to look next. This skill is the single index that tells an agent how to fetch official Aria knowledge — encoded stable concepts for what does not drift, explicit public-doc pointers for hardware specs / schemas / numerical values that do, and "go read the code" or "run --help" for things owned by source. Pair with the domain skills in this plugin (`projectaria-tools`, `client-sdk`, `mps`, `vrs-health-check`, `pilot-dataset`, `web-app-creator`, `custom-profile`, `vrs-cli`, `client-sdk-ros2-integration`, `cloud-streaming`, `webrtc-streaming`, `timecode-bridge`, `integrations`) for hands-on work.
 ---
 
 # Aria Knowledge
@@ -47,8 +47,8 @@ Throughout this skill, paths like `/technical-specs/device/als` are **relative t
 | Skill | Use when |
 |---|---|
 | `projectaria-tools` | Reading VRS / loading MPS / calibration / SE3 — PAT Python/C++ API |
-| `client-sdk` | Device pairing, recording, local streaming, multi-device basics, troubleshooting |
-| `mps` | Submitting jobs to Machine Perception Services, CLI workflow, output structure |
+| `client-sdk` | Device pairing, recording, local streaming, multi-device basics, troubleshooting, reporting problems with `aria_gen2 report` |
+| `mps` | Submitting jobs to Machine Perception Services, CLI workflow, output structure, reporting failed runs |
 | `vrs-health-check` | Validating recording quality before MPS or analysis |
 | `pilot-dataset` | Working with the Aria Gen 2 Pilot Dataset |
 | `web-app-creator` | Building webapps that stream live sensor data over WebSocket (macOS) |
@@ -390,6 +390,25 @@ Lifts open-world 2D bounding boxes into static, global, fused **3D oriented boun
 GitHub: `https://github.com/facebookresearch/boxer`
 
 For examples that run third-party open-source models on Aria data (depth from stereo, visual relocalization), see the **`integrations`** skill.
+
+---
+
+## Getting help: debug sharing
+
+When a problem needs the Aria team, the fastest route is **debug sharing**: the tool the user was working in files a report with its logs, versions and device details in one step, so nobody has to hunt for log files or describe the setup. Each tool has its own entry point:
+
+| Tool | How the user reports |
+|---|---|
+| Companion App, or the glasses themselves | **Rage Shake**: shake the phone with the app open, right after the problem, then confirm the prompt that appears (shaking alone sends nothing) |
+| Client SDK (2.6.0+) | `aria_gen2 report --description "..."` — see the `client-sdk` skill |
+| MPS CLI (1.5.0+) | `r` / **Get help** in the UI, the prompt after a failed `--no-ui` run, or `--report-on-failure` for unattended runs — see the `mps` skill |
+| Aria Studio | **Feedback** in the sidebar |
+
+- **Never send a report without the user's explicit OK.** Reports carry logs, file paths and device details. Tell the user what will be sent and let them decide.
+- **Hand the user the id** the tool prints (Client SDK: the debug session id, which ties the computer's and the glasses' reports together but does not confirm the glasses' report arrived; MPS CLI: the bug id). For urgent or blocking problems they also email `AriaOps@meta.com` or ask on Discord, quoting it.
+- **Kept reports**: a report that could not be sent (offline or logged out) waits on the computer. The MPS CLI's automatic retry at its next start sends only reports the user already asked to send. `aria-debug-report drain` sends every report kept on this computer, including ones kept without asking, so run it only with the user's OK for all of them.
+
+For support channels and per-tool details: `/ark/support`.
 
 ---
 

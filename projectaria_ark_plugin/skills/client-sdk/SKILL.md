@@ -1,6 +1,6 @@
 ---
 name: client-sdk
-description: Use when working with the Aria Client SDK — device pairing, recording, streaming, CLI commands (aria_gen2), Python SDK (aria.sdk_gen2), streaming visualization, multi-device time domain mapping, and device management. Use whenever the user mentions aria_gen2 CLI, aria.sdk_gen2, device pairing, recording start/stop, streaming from Aria glasses, or asks about controlling Aria Gen2 devices programmatically.
+description: Use when working with the Aria Client SDK — device pairing, recording, streaming, CLI commands (aria_gen2), Python SDK (aria.sdk_gen2), streaming visualization, multi-device time domain mapping, device management, and reporting a problem to Meta with `aria_gen2 report` (debug sharing). Use whenever the user mentions aria_gen2 CLI, aria.sdk_gen2, device pairing, recording start/stop, streaming from Aria glasses, asks about controlling Aria Gen2 devices programmatically, or wants to report a Client SDK or glasses problem to the Aria team.
 ---
 
 # Aria Client SDK
@@ -160,6 +160,7 @@ Anti-patterns:
 
 - **First step always**: `aria_doctor` — configures ports and diagnoses connectivity.
 - **Official troubleshooting page**: https://facebookresearch.github.io/projectaria_tools/gen2/ark/support/sdk — covers symptoms not listed below.
+- **Still failing after the documented fixes**: offer to report it to Meta with `aria_gen2 report` (see **Reporting a Problem to Meta** below).
 
 ### Common Issues
 
@@ -171,3 +172,18 @@ Anti-patterns:
 | Device overheating | Shuts down at ~44°C. Cool 5-10 min. Limit hotspot streaming to ~20 min. |
 | Viewer starts but no data | Cert mismatch: streaming used ephemeral certs but the viewer only loads persistent certs. Restart streaming without `use_ephemeral_certs`, or run `aria_gen2 streaming install-certificates` then restart streaming. |
 | `GLIBCXX_3.4.31 not found` (Ubuntu 22) | `sudo apt install g++-13` |
+| Problem persists after the fixes above | Offer `aria_gen2 report`, with the user's OK (see below). |
+
+### Reporting a Problem to Meta (Debug Sharing)
+
+When the documented fixes do not solve a problem, or the user wants help from the Aria team, offer `aria_gen2 report` (Client SDK 2.6.0+). One command files a bug report from the glasses and a report about this computer under the same **debug session id**, so support sees both as one issue.
+
+- **Ask the user first.** A report sends logs and details about their computer and glasses to Meta. Never run it, and never pass `--yes`, without their explicit OK. Without `--yes` the command lists what it will send and asks `Continue? [y/N]`; with no one to answer (a non-interactive shell) it cancels. Either let the user run it in their own terminal, or show them what it sends, get their agreement, then pass `--yes`.
+- **Before running**: glasses connected (over USB, or pass `--device-ip` / `--ble`) and authenticated (`aria_gen2 auth check`), user logged in to their Project Aria account (`aria_gen2 user login --username <you>`), glasses on Wi-Fi (they upload their own report).
+- **Run**: `aria_gen2 report --description "<what went wrong>"`, adding `--error <code or message>` when there is one and `--serial <serial>` when several glasses are connected.
+- **After**: tell the user what happened to each half separately. The report number it prints confirms only the computer's report. The glasses upload theirs later, over their own Wi-Fi, and nothing confirms that it arrived; relay any warning the command prints about the glasses (for example no usable Wi-Fi address). The debug session id ties the two reports together, it is not a delivery receipt: the user quotes it when they email AriaOps@meta.com or ask on Discord.
+- **Kept, not sent** (logged out or offline): the computer's report waits in `~/.projectaria/debug-reports`, while the glasses still upload theirs. Once the user is logged in and online, `aria-debug-report drain` sends it, together with every other report kept on this computer from any Project Aria tool. Agreement to send one report is not agreement to send the rest: say so, and run it only with the user's OK for all of them.
+- **Glasses unreachable**: the computer's report is still filed on its own, and the command says how to fix the cause (for example glasses asleep or not paired with this computer).
+- **Companion App or glasses-only problems**: the user reports from the Companion App with Rage Shake instead.
+
+Reference: https://facebookresearch.github.io/projectaria_tools/gen2/ark/client-sdk/cli-reference#aria_gen2-report
